@@ -253,7 +253,8 @@ balance is shown in dollars only when the reply includes one. The included credi
 tick **Ollama** in **Settings › General › AI quotas & CodexBar** (or pick it in a widget) and paste the key in
 **Ollama API key** below it. The key is write-only: the page never shows it again, and **Remove the saved key** clears
 it. Without a saved key PhoneBox uses the `OLLAMA_API_KEY` environment variable (on Windows, `setx OLLAMA_API_KEY
-"<key>"` is enough: the agent also reads the variable saved for your user, without a restart). PhoneBox asks
+"<key>"` is enough: the agent also reads the variable saved for your user, without a restart, unless the agent itself
+started with `OLLAMA_API_KEY` set; then restart it after changing the key). PhoneBox asks
 [`ollama.com/api/balance`](https://docs.ollama.com/api/balance) every 3 minutes, only while an enabled page shows
 Ollama quotas. Current plans show the share of the month's included credits already used, with the reset at the end of
 the billing period, and the dollars left next to the name; legacy plans show their session and weekly limits. A purchased credit balance is shown in dollars

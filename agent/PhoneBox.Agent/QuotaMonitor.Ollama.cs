@@ -141,7 +141,7 @@ public sealed partial class QuotaMonitor
         catch (HttpRequestException ex) when (ex.HttpRequestError is HttpRequestError.ConnectionError or HttpRequestError.NameResolutionError)
         {
             log.LogDebug("ollama quota: {Msg}", ex.Message);
-            if (++_ollamaOffline > OllamaOfflineRetries || _ollama is not { Limits.Count: > 0 })
+            if (++_ollamaOffline > OllamaOfflineRetries || _ollama is not { UpdatedAt: not null })
                 _ollama = KeepOllama("Could not reach Ollama: " + ex.Message);
             return (OllamaResult.Offline, null);
         }
@@ -156,8 +156,11 @@ public sealed partial class QuotaMonitor
     private static long OllamaBackoffMs(int failures) =>
         (long)TimeSpan.FromMinutes(Math.Min(15, Math.Pow(2, Math.Clamp(failures, 1, 10) - 1))).TotalMilliseconds;
 
-    /// <summary>The last good limits stay on the card with the error beside them; with none, a card with only the error.</summary>
+    /// <summary>
+    /// The last good reading stays on the card with the error beside it, a purchased balance without limits too (only a
+    /// good reading has <see cref="QuotaProvider.UpdatedAt"/>); with none, a card with only the error.
+    /// </summary>
     private QuotaProvider KeepOllama(string error) =>
-        _ollama is { Limits.Count: > 0 } prev ? prev with { Error = error }
+        _ollama is { UpdatedAt: not null } prev ? prev with { Error = error }
             : new QuotaProvider("ollama", OllamaName, OllamaPlan, [], null, null, error);
 }

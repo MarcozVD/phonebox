@@ -184,6 +184,21 @@ public sealed class OllamaQuotaTests : IDisposable
     }
 
     [Fact]
+    public async Task APurchasedBalanceAloneStaysAfterAFailedCheck()
+    {
+        var (agent, http, _) = Agent();
+        http.Reply = _ => Json("""{"included":{},"purchased":{"balance_usd":12}}""");
+        await agent.OllamaTickAsync(Now, default);
+        http.Reply = _ => new HttpResponseMessage(HttpStatusCode.Forbidden);
+        await agent.OllamaTickAsync(Now + QuotaMonitor.OllamaHealthyMs, default);
+
+        var ollama = Assert.Single(agent.Snapshot(Now), p => p.Id == "ollama");
+        Assert.Equal("Purchased $12.00", ollama.Extra);
+        Assert.Equal(Now, ollama.UpdatedAt);
+        Assert.Contains("suspended", ollama.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task AnUnrecognizedReplySaysSo()
     {
         var (agent, http, _) = Agent();
