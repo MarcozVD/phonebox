@@ -51,6 +51,7 @@ public sealed class OllamaQuotaTests : IDisposable
         Assert.Equal(At("2026-12-20T00:00:00Z"), limit.ResetsAt);
         Assert.Equal(30 * 86400L, limit.WindowSec);
         Assert.Equal("Purchased $25.00", reading.Value.Extra);
+        Assert.Equal("$72.50 left", reading.Value.Plan); // the card's subtitle: the included dollars left
     }
 
     [Fact]
@@ -58,6 +59,7 @@ public sealed class OllamaQuotaTests : IDisposable
     {
         var reading = OllamaQuota.Parse(LegacyBody, Now);
         Assert.NotNull(reading);
+        Assert.Null(reading.Value.Plan); // no dollars in a legacy reply: the subtitle stays "Ollama Cloud"
         Assert.Collection(reading.Value.Limits,
             session =>
             {
@@ -124,7 +126,7 @@ public sealed class OllamaQuotaTests : IDisposable
 
         var ollama = Assert.Single(agent.Snapshot(Now), p => p.Id == "ollama");
         Assert.Equal("Ollama", ollama.Name);
-        Assert.Equal("Ollama Cloud", ollama.Plan);
+        Assert.Equal("$72.50 left", ollama.Plan);
         Assert.Null(ollama.Error);
         Assert.Equal(27.5, Assert.Single(ollama.Limits).Percent, 6);
         Assert.Equal(["https://ollama.com/api/balance"], http.Urls);
@@ -133,7 +135,8 @@ public sealed class OllamaQuotaTests : IDisposable
         Assert.DoesNotContain(Key, published, StringComparison.Ordinal);
         Assert.DoesNotContain(log.Lines, line => line.Contains(Key, StringComparison.Ordinal));
 
-        // Healthy: nothing more is asked for five minutes.
+        // Healthy: nothing more is asked for three minutes, as for Grok.
+        Assert.Equal(QuotaMonitor.GrokHealthyMs, QuotaMonitor.OllamaHealthyMs);
         await agent.OllamaTickAsync(Now + QuotaMonitor.OllamaHealthyMs - 1, default);
         Assert.Single(http.Urls);
         await agent.OllamaTickAsync(Now + QuotaMonitor.OllamaHealthyMs, default);
@@ -405,6 +408,16 @@ public sealed class OllamaQuotaTests : IDisposable
         OllamaConfig.Redact(shown);
         Assert.DoesNotContain(Key, shown.ToJsonString(), StringComparison.Ordinal);
         Assert.True(shown["ollama"]!["apiKeySet"]!.GetValue<bool>());
+
+        // GET /api/settings: the desktop settings page gets the other keys and tokens back, but not this one; any other
+        // client gets none of them.
+        foreach (var settingsPage in new[] { true, false })
+        {
+            var settings = JsonSerializer.SerializeToNode(cfg, ConfigStore.WriteOpts)!.AsObject();
+            if (!settingsPage) SettingsSecrets.Redact(settings);
+            OllamaConfig.Redact(settings);
+            Assert.DoesNotContain(Key, settings.ToJsonString(ConfigStore.WriteOpts), StringComparison.Ordinal);
+        }
 
         var none = JsonSerializer.SerializeToNode(new AgentConfig(), ConfigStore.WriteOpts)!.AsObject();
         OllamaConfig.Redact(none);

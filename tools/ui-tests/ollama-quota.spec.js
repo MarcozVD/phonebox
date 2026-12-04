@@ -6,7 +6,7 @@ const NOW = Date.now();
 const QUOTAS = {
   providers: [
     { id: 'claude', name: 'Claude', plan: 'Max', updatedAt: NOW, limits: [{ label: '5 hour', percent: 40, resetsAt: NOW + 3600_000 }] },
-    { id: 'ollama', name: 'Ollama', plan: 'Ollama Cloud', updatedAt: NOW, extra: 'Purchased $25.00',
+    { id: 'ollama', name: 'Ollama', plan: '$14.50 left', updatedAt: NOW, extra: 'Purchased $25.00',
       limits: [{ label: 'Monthly', percent: 27.5, resetsAt: NOW + 18 * 86400_000, windowSec: 2592000 }] },
   ],
 };
@@ -45,6 +45,17 @@ test('a widget that picks Ollama shows its card', async ({ page }) => {
 test('ticking Ollama in the shared list shows its card', async ({ page }) => {
   await panel(page, {}, ['claude', 'ollama']);
   await expect(cards(page)).toHaveText(['Claude', 'Ollama']);
+});
+
+test('the dollars left in the Ollama subtitle follow the panel language', async ({ page }) => {
+  await panel(page, { providers: ['ollama'] }, ['claude']);
+  const plan = page.locator('.w-quotas .q-card:not(.q-overview-card) .q-plan');
+  await expect(plan).toHaveText('$14.50 left');
+  expect(await page.evaluate(async () => {
+    const { quotaText } = await import('/panel/main.js');
+    window.PhoneBoxI18n.setLang('fr');
+    return [quotaText('$14.50 left'), quotaText('Max')];
+  })).toEqual(['$14.50 restants', 'Max']);
 });
 
 test('Settings: Ollama is unticked by default, and ticking it adds it to the shared list', async ({ page }) => {

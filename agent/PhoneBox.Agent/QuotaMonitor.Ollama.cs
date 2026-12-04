@@ -18,8 +18,8 @@ public sealed partial class QuotaMonitor
     private string? _ollamaRefused;
     private long _ollamaRefusedAt;
 
-    /// <summary>Ollama allows 10 requests a minute per user, shared with every key and device: 5 minutes is plenty.</summary>
-    internal const long OllamaHealthyMs = 300_000;
+    /// <summary>Grok's interval. Ollama allows 10 requests a minute per user, shared with every key and device.</summary>
+    internal const long OllamaHealthyMs = 180_000;
     private const long OllamaKeyRecheckMs = 60_000;
     private const long OllamaRefusedRetryMs = 1_800_000;
     private const long OllamaOfflineRetryMs = 30_000;
@@ -134,7 +134,7 @@ public sealed partial class QuotaMonitor
                 _ollama = KeepOllama("Ollama sent a quota reply this version doesn't recognize");
                 return (OllamaResult.Unrecognized, null);
             }
-            _ollama = new QuotaProvider("ollama", OllamaName, OllamaPlan, reading.Limits, reading.Extra, nowMs, null);
+            _ollama = new QuotaProvider("ollama", OllamaName, reading.Plan ?? OllamaPlan, reading.Limits, reading.Extra, nowMs, null);
             return (OllamaResult.Ok, null);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }

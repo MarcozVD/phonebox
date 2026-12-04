@@ -16210,17 +16210,19 @@
     CATALOG[lang] = { ...CATALOG[lang], Ollama: 'Ollama' };
   }
   // The quota card's labels for Ollama's limits: a legacy plan's Session, and a current plan's Monthly credits
-  // (Monthly is the label Grok's monthly credit window uses too).
+  // (Monthly is the label Grok's monthly credit window uses too), and a current plan's subtitle, the dollars left.
   const quotaLabels = {
-    tr: ['Oturum', 'Aylık'], de: ['Sitzung', 'Monatlich'], fr: ['Session', 'Mensuel'], es: ['Sesión', 'Mensual'],
-    it: ['Sessione', 'Mensile'], pt: ['Sessão', 'Mensal'], 'pt-BR': ['Sessão', 'Mensal'], ro: ['Sesiune', 'Lunar'],
-    nl: ['Sessie', 'Maandelijks'], pl: ['Sesja', 'Miesięczny'], ru: ['Сессия', 'Ежемесячно'], el: ['Συνεδρία', 'Μηνιαίο'],
-    vi: ['Phiên', 'Hàng tháng'], zh: ['会话', '每月'], ja: ['セッション', '月間'], ko: ['세션', '월간'],
-    id: ['Sesi', 'Bulanan'], th: ['เซสชัน', 'รายเดือน'], uk: ['Сесія', 'Щомісячно'], hi: ['सत्र', 'मासिक'],
-    cs: ['Relace', 'Měsíční'], ar: ['الجلسة', 'شهري'], 'zh-Hant': ['工作階段', '每月'],
+    tr: ['Oturum', 'Aylık', '${n} kaldı'], de: ['Sitzung', 'Monatlich', '${n} übrig'], fr: ['Session', 'Mensuel', '${n} restants'],
+    es: ['Sesión', 'Mensual', 'Quedan ${n}'], it: ['Sessione', 'Mensile', '${n} rimanenti'], pt: ['Sessão', 'Mensal', 'Restam ${n}'],
+    'pt-BR': ['Sessão', 'Mensal', 'Restam ${n}'], ro: ['Sesiune', 'Lunar', '${n} rămași'], nl: ['Sessie', 'Maandelijks', '${n} over'],
+    pl: ['Sesja', 'Miesięczny', 'Pozostało ${n}'], ru: ['Сессия', 'Ежемесячно', 'Осталось ${n}'], el: ['Συνεδρία', 'Μηνιαίο', 'Απομένουν ${n}'],
+    vi: ['Phiên', 'Hàng tháng', 'Còn ${n}'], zh: ['会话', '每月', '剩余 ${n}'], ja: ['セッション', '月間', '残り ${n}'],
+    ko: ['세션', '월간', '${n} 남음'], id: ['Sesi', 'Bulanan', 'Sisa ${n}'], th: ['เซสชัน', 'รายเดือน', 'เหลือ ${n}'],
+    uk: ['Сесія', 'Щомісячно', 'Залишилось ${n}'], hi: ['सत्र', 'मासिक', '${n} शेष'], cs: ['Relace', 'Měsíční', 'Zbývá ${n}'],
+    ar: ['الجلسة', 'شهري', 'متبقٍ ${n}'], 'zh-Hant': ['工作階段', '每月', '剩餘 ${n}'],
   };
-  for (const [lang, [session, monthly]] of Object.entries(quotaLabels)) {
-    PANEL[lang] = { ...PANEL[lang], Session: session, Monthly: monthly };
+  for (const [lang, [session, monthly, left]] of Object.entries(quotaLabels)) {
+    PANEL[lang] = { ...PANEL[lang], Session: session, Monthly: monthly, '${n} left': left };
   }
 
   delete window.PhoneBoxLocaleData;

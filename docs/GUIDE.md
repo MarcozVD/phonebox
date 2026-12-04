@@ -254,9 +254,9 @@ tick **Ollama** in **Settings › General › AI quotas & CodexBar** (or pick it
 **Ollama API key** below it. The key is write-only: the page never shows it again, and **Remove the saved key** clears
 it. Without a saved key PhoneBox uses the `OLLAMA_API_KEY` environment variable (on Windows, `setx OLLAMA_API_KEY
 "<key>"` is enough: the agent also reads the variable saved for your user, without a restart). PhoneBox asks
-[`ollama.com/api/balance`](https://docs.ollama.com/api/balance) every 5 minutes, only while an enabled page shows
+[`ollama.com/api/balance`](https://docs.ollama.com/api/balance) every 3 minutes, only while an enabled page shows
 Ollama quotas. Current plans show the share of the month's included credits already used, with the reset at the end of
-the billing period; legacy plans show their session and weekly limits. A purchased credit balance is shown in dollars
+the billing period, and the dollars left next to the name; legacy plans show their session and weekly limits. A purchased credit balance is shown in dollars
 when there is one. The key is never written to the log or sent to the phone. The local Ollama server
 has no quota and is not asked.
 

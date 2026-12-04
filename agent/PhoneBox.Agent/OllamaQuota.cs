@@ -14,7 +14,8 @@ internal static class OllamaQuota
     internal const string BalanceUrl = "https://ollama.com/api/balance";
     internal const string KeyVariable = "OLLAMA_API_KEY";
 
-    internal readonly record struct Reading(IReadOnlyList<QuotaLimit> Limits, string? Extra);
+    /// <summary><paramref name="Plan"/> is the card's subtitle: the included dollars left ("$12.40 left") on a current plan.</summary>
+    internal readonly record struct Reading(IReadOnlyList<QuotaLimit> Limits, string? Extra, string? Plan = null);
 
     /// <summary>The key saved in Settings wins; without one, <paramref name="environment"/> (OLLAMA_API_KEY) is read.</summary>
     internal static string? PickKey(string? saved, Func<string?> environment) =>
@@ -39,6 +40,7 @@ internal static class OllamaQuota
     ///    included credits already used, resetting at <c>period.until</c>;
     ///  - legacy plans: <c>session</c> and <c>weekly</c>, each with <c>remaining_percent</c> and <c>resets_at</c>,
     ///    give two limits (used = 100 − remaining).
+    /// On a current plan the included dollars left become the subtitle ("$12.40 left").
     /// <c>purchased.balance_usd</c> goes in the extra line when it is above zero, or when it is all there is.
     /// Null when the body has no limit and no purchased balance. <paramref name="nowMs"/> only rejects a period that
     /// has not started.
@@ -53,7 +55,12 @@ internal static class OllamaQuota
             if (doc.RootElement.ValueKind != JsonValueKind.Object) return null;
             var included = Prop(doc.RootElement, "included");
             var limits = new List<QuotaLimit>();
-            if (Credits(included, nowMs) is { } credits) limits.Add(credits);
+            string? plan = null;
+            if (Credits(included, nowMs) is { } credits)
+            {
+                limits.Add(credits);
+                plan = "$" + Usd(Prop(included, "balance_usd"))!.Value.ToString("0.00", CultureInfo.InvariantCulture) + " left";
+            }
             else
             {
                 if (Legacy(Prop(included, "session"), "Session", null) is { } session) limits.Add(session);
@@ -64,7 +71,7 @@ internal static class OllamaQuota
             if (limits.Count == 0 && purchased is null) return null;
             var extra = purchased is { } usd && (usd > 0 || limits.Count == 0)
                 ? "Purchased $" + usd.ToString("0.00", CultureInfo.InvariantCulture) : null;
-            return new Reading(limits, extra);
+            return new Reading(limits, extra, plan);
         }
     }
 
