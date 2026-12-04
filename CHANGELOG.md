@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Reply card (Reply from the phone when Claude Code finishes a turn): Claude's message fills the card and opens in
+  full, with the text field and Done at the bottom. A card with a text field but no answer buttons no longer keeps the
+  message to a quarter of the screen above an empty band (#1254, report by [tarmps](https://github.com/tarmps)).
+
 ## 0.10.12 — 2026-12-04
 
 - Macros: a `page:` step switches the phone to a page: its id, its number (1 = first), `next` or `prev`. An id or a
