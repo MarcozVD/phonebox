@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **AI quotas**: Ollama Cloud, a fifth provider. It reads `ollama.com/api/balance` with an API key saved in Settings ›
+  General › AI quotas & CodexBar (write-only, never sent to the phone) or, without one, `OLLAMA_API_KEY`, and asks only
+  while an enabled page shows Ollama: it is not ticked by default. Current plans show one **Monthly** limit with the
+  included dollars left; legacy plans show **Session** and **Weekly**. A PRIVACY row names the request (#1231, by
+  [bryan1993-HA](https://github.com/bryan1993-HA)).
 ## 0.10.12 — 2026-12-04
 
 - Macros: a `page:` step switches the phone to a page: its id, its number (1 = first), `next` or `prev`. An id or a
