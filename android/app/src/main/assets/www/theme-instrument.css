@@ -19,8 +19,18 @@ html[data-theme="instrument"] {
   --ram: #9fb4a6;
   --net: #d79a6a;
   --up: #8fa5b9;
+  --swap: #c79a9a;
   --ok: #95b981;
   --err: #ff5b36;
+  --warn: #e0a458;
+  --info: #8fa5b9;
+  --ping: #9fb7bf;
+  --gputemp: #e08a5a;
+  --hotspot: #ff5b36;
+  --gpupower: #d8c27a;
+  --gpuclock: #b3a4c2;
+  --cputemp: #d98f86;
+  --cpupower: #b5bf86;
   --signal: #ff6a2b;
   --ins-font: "Roboto Condensed", "sans-serif-condensed", "Arial Narrow", "Liberation Sans Narrow", Roboto, sans-serif;
   /* a gauge settles like a needle: a short overshoot, then rest */
